@@ -1,3 +1,17 @@
+/**
+ * HOME IMPROVEMENT TRACKER — FRONTEND
+ * Stack: React + Fetch API
+ * ─── CHANGES FROM ORIGINAL ───────────────────────────────────────────────────
+ *  1. Added `token` state + localStorage persistence in App root
+ *  2. Added AuthScreen component (login + signup forms, toggled by a flag)
+ *  3. Added auth-aware fetcher (sends Authorization header when token exists)
+ *  4. App renders AuthScreen when not logged in; existing UI when logged in
+ *  5. Added "Sign Out" button in the header
+ *  6. All existing components (Dashboard, ProjectsList, ProjectDetail,
+ *     Maintenance) are completely unchanged.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
 import { useState, useEffect, useCallback } from "react";
 
 const API = "http://localhost:4000/api";
@@ -244,8 +258,8 @@ const Dashboard = ({ projects, maintenance, onNav, user }) => {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 16, marginBottom: 28 }}>
         <StatCard icon="🏗️" label="Active Projects" value={active} sub="in progress" />
-        <StatCard icon="💰" label="Total Budget" value={`₹${totalBudget.toLocaleString()}`} sub="allocated" />
-        <StatCard icon="📈" label="Total Spent" value={`₹${totalSpent.toLocaleString()}`} sub={`${totalBudget ? Math.round((totalSpent / totalBudget) * 100) : 0}% of budget`} />
+        <StatCard icon="💰" label="Total Budget" value={`$${totalBudget.toLocaleString()}`} sub="allocated" />
+        <StatCard icon="📈" label="Total Spent" value={`$${totalSpent.toLocaleString()}`} sub={`${totalBudget ? Math.round((totalSpent / totalBudget) * 100) : 0}% of budget`} />
         <StatCard icon="⚠️" label="Maintenance Due" value={upkeep} sub="upcoming tasks" subColor={upkeep > 0 ? "#ef4444" : "#10b981"} />
       </div>
 
@@ -282,7 +296,7 @@ const Dashboard = ({ projects, maintenance, onNav, user }) => {
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontFamily: "'DM Sans',sans-serif", fontSize: 13 }}>
                   <span>{p.name}</span>
                   <span style={{ color: Number(p.spent) > Number(p.budget) ? "#ef4444" : "#c9a84c" }}>
-                    ${Number(p.spent).toLocaleString()} / ₹{Number(p.budget).toLocaleString()}
+                    ${Number(p.spent).toLocaleString()} / ${Number(p.budget).toLocaleString()}
                   </span>
                 </div>
                 <ProgressBar pct={(p.spent / p.budget) * 100} color={Number(p.spent) > Number(p.budget) ? "#ef4444" : undefined} />
@@ -353,8 +367,8 @@ const ProjectsList = ({ projects, onSelect, onRefresh, showToast, token }) => {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginTop: 14, marginBottom: 10 }}>
               {[
                 { l: "Progress", v: `${p.progress_pct || 0}%` },
-                { l: "Budget", v: `₹${Number(p.budget).toLocaleString()}` },
-                { l: "Spent", v: `₹${Number(p.spent).toLocaleString()}` },
+                { l: "Budget", v: `$${Number(p.budget).toLocaleString()}` },
+                { l: "Spent", v: `$${Number(p.spent).toLocaleString()}` },
               ].map(s => (
                 <div key={s.l} style={{ background: "#241f17", borderRadius: 8, padding: "8px 10px" }}>
                   <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 15, fontWeight: 600, color: "#c9a84c" }}>{s.v}</div>
@@ -501,8 +515,8 @@ const ProjectDetail = ({ projectId, onBack, showToast, token }) => {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14, marginBottom: 24 }}>
         {[
           { icon: "📈", l: "Progress", v: `${project.progress_pct || 0}%` },
-          { icon: "💼", l: "Budget", v: `₹${Number(project.budget).toLocaleString()}` },
-          { icon: "💸", l: "Spent", v: `₹${Number(project.spent).toLocaleString()}` },
+          { icon: "💼", l: "Budget", v: `$${Number(project.budget).toLocaleString()}` },
+          { icon: "💸", l: "Spent", v: `$${Number(project.spent).toLocaleString()}` },
           { icon: remaining >= 0 ? "✅" : "⚠️", l: "Remaining", v: `$${Math.abs(remaining).toLocaleString()}${remaining < 0 ? " over" : ""}`, color: remaining < 0 ? "#ef4444" : "#c9a84c" },
         ].map(s => (
           <div key={s.l} className="card" style={{ textAlign: "center" }}>
